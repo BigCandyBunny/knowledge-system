@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Know-Sys Visualization</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>Know-Sys</h1>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search documents...">
+            <button id="search-btn">Search</button>
+            <button id="clear-search-btn" class="clear-btn" title="Clear search (Esc)">✕</button>
+        </div>
+        <div class="stats-summary" id="stats-summary">
+            <span id="node-count">Loading...</span>
+            <span id="edge-count"></span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Graph Container -->
+        <div id="graph-container"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar hidden">
+            <button id="close-sidebar" class="close-btn">&times;</button>
+
+            <div class="sidebar-content">
+                <!-- Node Details (shown when node selected) -->
+                <div id="node-details">
+                    <div id="back-to-edge" class="back-button hidden">
+                        <button id="back-to-edge-btn">← Back to Connection</button>
+                    </div>
+                    <h2 id="node-title">Document Details</h2>
+
+                    <div class="node-coords" id="node-coords">
+                        <span class="coord">X: <span id="node-x">-</span></span>
+                        <span class="coord">Y: <span id="node-y">-</span></span>
+                    </div>
+
+                    <div class="node-meta" id="node-meta">
+                        <div id="node-source-url" class="source-link"></div>
+                        <div id="node-source-path" class="source-link"></div>
+                    </div>
+
+                    <div class="node-content" id="node-content">
+                        <div class="content-header">
+                            <h3>Content</h3>
+                            <button id="copy-content-btn" class="copy-btn" title="Copy content to clipboard">📋
+                                Copy</button>
+                        </div>
+                        <div id="content-text"></div>
+                    </div>
+
+                    <div class="node-neighbors" id="node-neighbors">
+                        <h3>Similar Documents</h3>
+                        <ul id="neighbors-list"></ul>
+                    </div>
+                </div>
+
+                <!-- Edge Details (shown when edge selected) -->
+                <div id="edge-details" class="hidden">
+                    <h2>🔗 Connection Details</h2>
+
+                    <div class="edge-similarity" id="edge-similarity">
+                        <span class="similarity-score"></span>
+                    </div>
+
+                    <div class="edge-nodes">
+                        <div class="edge-node" id="edge-node-source">
+                            <h3>📄 Document A</h3>
+                            <div class="edge-node-title"></div>
+                            <div class="edge-node-keywords"></div>
+                            <div class="edge-node-snippet"></div>
+                        </div>
+
+                        <div class="edge-contrast">
+                            <span class="contrast-arrow">↔</span>
+                            <span class="contrast-label">Cross-domain connection</span>
+                        </div>
+
+                        <div class="edge-node" id="edge-node-target">
+                            <h3>📄 Document B</h3>
+                            <div class="edge-node-title"></div>
+                            <div class="edge-node-keywords"></div>
+                            <div class="edge-node-snippet"></div>
+                        </div>
+                    </div>
+
+                    <div class="edge-actions">
+                        <button id="goto-source-btn" class="action-btn">View Doc A</button>
+                        <button id="goto-target-btn" class="action-btn">View Doc B</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loading-text">Loading graph data...</p>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="zoom-controls">
+        <button id="zoom-in" title="Zoom In">+</button>
+        <button id="zoom-out" title="Zoom Out">−</button>
+        <button id="zoom-reset" title="Reset View">⟲</button>
+    </div>
+
+    <!-- Scripts - using CDN for Sigma.js and Graphology -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/graphology/0.25.4/graphology.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sigma.js/2.4.0/sigma.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
