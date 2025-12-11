@@ -110,12 +110,15 @@ class CoordinateStore:
 
         Args:
             only_with_coords: If True, only load documents with coordinates.
-                             If False, load all documents (coords may be None).
+                             If False, load all documents (missing coordinates
+                             are represented as NaN values).
 
         Returns:
             Tuple of (document_ids, coordinates_array).
             - document_ids: List of document IDs.
             - coordinates_array: NumPy array of shape (n_samples, 2).
+              When only_with_coords=False, documents without coordinates
+              will have NaN values that can be detected with np.isnan().
 
         Raises:
             ValueError: If no documents with coordinates found.
@@ -144,7 +147,7 @@ class CoordinateStore:
                 doc_id, x, y = row
                 doc_ids.append(doc_id)
                 coords.append(
-                    [x if x is not None else 0.0, y if y is not None else 0.0]
+                    [x if x is not None else np.nan, y if y is not None else np.nan]
                 )
 
         if only_with_coords and not doc_ids:

@@ -249,6 +249,31 @@ class TestCoordinateStore:
         with pytest.raises(ValueError, match="No documents with coordinates"):
             store.load_coordinates(only_with_coords=True)
 
+    def test_load_coordinates_returns_nan_for_missing(self, mock_connection):
+        """Test load_coordinates returns NaN for documents without coordinates."""
+        from visual.coordinate_store import CoordinateStore
+
+        conn, cursor = mock_connection
+        cursor.fetchall.return_value = [
+            (1, 1.0, 2.0),
+            (2, None, None),  # Missing coordinates
+            (3, 3.0, None),  # Partially missing
+        ]
+
+        store = CoordinateStore(conn=conn)
+        doc_ids, coords = store.load_coordinates(only_with_coords=False)
+
+        assert doc_ids == [1, 2, 3]
+        assert coords.shape == (3, 2)
+        # First doc has valid coordinates
+        np.testing.assert_array_equal(coords[0], [1.0, 2.0])
+        # Second doc has NaN for both
+        assert np.isnan(coords[1, 0])
+        assert np.isnan(coords[1, 1])
+        # Third doc has NaN for y only
+        assert coords[2, 0] == 3.0
+        assert np.isnan(coords[2, 1])
+
     def test_get_documents_without_coords(self, mock_connection):
         """Test get_documents_without_coords returns correct IDs."""
         from visual.coordinate_store import CoordinateStore
