@@ -166,7 +166,7 @@ async def download_batch(
 
             # Check if already completed
             if article_id in progress["completed"]:
-                print(f"  ⏭️  Already downloaded, skipping")
+                print("  ⏭️  Already downloaded, skipping")
                 batch_stats["skipped"] += 1
                 continue
 

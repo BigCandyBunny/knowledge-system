@@ -154,4 +154,3 @@ class VectorStore:
         """Close the database connection."""
         if self.conn:
             self.conn.close()
-

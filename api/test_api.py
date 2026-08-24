@@ -151,7 +151,7 @@ class TestGetNode:
                 1.5,
                 2.5,
                 "Full document content",
-                "http://example.com",
+                {"title": "Example", "source_url": "http://example.com"},
                 datetime.now(),
             ),
             None,  # End of neighbors cursor
@@ -173,7 +173,8 @@ class TestGetNode:
             assert data["x"] == 1.5
             assert data["y"] == 2.5
             assert data["content"] == "Full document content"
-            assert data["source"] == "http://example.com"
+            # get_node composes the metadata dict into title:|url:|path: parts.
+            assert data["source"] == "title:Example|url:http://example.com"
             assert len(data["neighbors"]) == 2
             assert data["neighbors"][0]["id"] == 2
             assert data["neighbors"][0]["similarity"] == 0.95
@@ -416,8 +417,9 @@ class TestAPIValidation:
         response = client.get("/api/nodes?limit=0")
         assert response.status_code == 422
 
-        # Too high
-        response = client.get("/api/nodes?limit=50000")
+        # Too high — one past the le=50000 bound. 50000 itself is valid, and
+        # asserting 422 for it sent the request through to a real database.
+        response = client.get("/api/nodes?limit=50001")
         assert response.status_code == 422
 
     def test_neighbors_limit_bounds(self, mock_db):

@@ -59,4 +59,3 @@ class EmbeddingService:
             chunk["embedding"] = embedding
 
         return chunks
-

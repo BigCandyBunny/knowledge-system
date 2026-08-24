@@ -59,7 +59,9 @@ def search_mode(rag: RAGSystem, query: str, k: int = 5):
         return
 
     for i, doc in enumerate(results, 1):
-        title = doc["metadata"].get("title", doc["metadata"].get("source_file", "Unknown"))
+        title = doc["metadata"].get(
+            "title", doc["metadata"].get("source_file", "Unknown")
+        )
         print(f"\n[{i}] {title}")
         print(f"    Similarity: {doc['similarity']:.3f}")
         print(f"    Content: {doc['content'][:300]}...")
@@ -128,4 +130,3 @@ Examples:
 
 if __name__ == "__main__":
     main()
-

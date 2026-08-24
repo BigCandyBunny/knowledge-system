@@ -1,5 +1,4 @@
 import psycopg2
-import os
 
 # Configuration (Replace with your Docker/Env credentials)
 DB_CONFIG = {

@@ -116,20 +116,20 @@ def main():
             print(f"\n6. Saving coordinates to {args.output_path}...")
             args.output_path.parent.mkdir(parents=True, exist_ok=True)
             np.save(args.output_path, coordinates)
-            print(f"   ✓ Saved coordinates")
+            print("   ✓ Saved coordinates")
 
         # Save model if requested
         if args.save_model:
             print(f"\n7. Saving UMAP model to {args.model_path}...")
             reducer.save_model(args.model_path)
-            print(f"   ✓ Model saved for incremental updates")
+            print("   ✓ Model saved for incremental updates")
 
         print("\n" + "=" * 70)
         print("✓ Successfully computed UMAP coordinates!")
         print("=" * 70)
 
         # Print summary
-        print(f"\nSummary:")
+        print("\nSummary:")
         print(f"  - Documents processed: {len(document_ids)}")
         print(f"  - Coordinates computed: {coordinates.shape[0]}")
         if not args.no_save_coords:

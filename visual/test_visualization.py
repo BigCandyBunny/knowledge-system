@@ -178,7 +178,7 @@ class DatabaseMetricsValidator:
                     )
 
             except (ValueError, TypeError) as e:
-                issues.append({"index": idx, "issue": f"Type error: {str(e)}"})
+                issues.append({"index": idx, "issue": f"Type error: {e!s}"})
 
         return {
             "valid": len(issues) == 0,
@@ -339,7 +339,7 @@ def test_generate_report(validator):
     dims = report["vector_dimensions"]
     print(f"  Expected{dims['expected']:.<25}")
     print(f"  Actual{dims['actual']:.<27}")
-    print(f"  Valid{str(dims['valid']):.<28}")
+    print(f"  Valid{dims['valid']!s:.<28}")
 
     print("\n--- Data Quality ---")
     meta = report["metadata"]
@@ -351,14 +351,14 @@ def test_generate_report(validator):
 
     print("\n--- Vector Consistency Check (Sample: 100) ---")
     vc = report["vector_consistency"]
-    print(f"  Valid{str(vc['valid']):.<28}")
+    print(f"  Valid{vc['valid']!s:.<28}")
     print(f"  Inconsistent Count{vc['inconsistent_count']:.<12}")
     if vc["inconsistencies"]:
         print(f"  Issues (first 5): {vc['inconsistencies']}")
 
     print("\n--- Vector Values Check (Sample: 100) ---")
     vv = report["vector_values"]
-    print(f"  Valid{str(vv['valid']):.<28}")
+    print(f"  Valid{vv['valid']!s:.<28}")
     print(f"  Issue Count{vv['issue_count']:.<19}")
     if vv["issues"]:
         print(f"  Issues (first 5): {vv['issues']}")
@@ -372,7 +372,7 @@ def test_generate_report(validator):
         print(f"  Unique Content{cs['unique_content_count']:.<16}")
 
     print("\n--- Overall Status ---")
-    print(f"  VALID{str(report['overall_valid']):.<25}")
+    print(f"  VALID{report['overall_valid']!s:.<25}")
     print("=" * 70 + "\n")
 
     # Assert overall validity

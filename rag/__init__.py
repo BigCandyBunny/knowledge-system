@@ -7,12 +7,11 @@ from .rag_system import RAGSystem
 from .vector_store import VectorStore
 
 __all__ = [
-    "RAGSystem",
-    "VectorStore",
+    "DATABASE_CONFIG",
+    "EMBEDDING_DIMENSIONS",
+    "EMBEDDING_MODEL",
     "EmbeddingService",
     "MarkdownProcessor",
-    "DATABASE_CONFIG",
-    "EMBEDDING_MODEL",
-    "EMBEDDING_DIMENSIONS",
+    "RAGSystem",
+    "VectorStore",
 ]
-
