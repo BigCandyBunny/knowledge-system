@@ -81,7 +81,6 @@ def test_umap_reducer_missing_dependency():
     """Test error handling when umap-learn is not installed."""
     # This test would require temporarily removing umap-learn
     # For now, we just verify the error handling code exists
-    pass
 
 
 # ============================================================================

@@ -1,0 +1,45 @@
+# CI — knowledge-system.
+#
+# The gate is `make check`, and the `guard.py ci` pre-push hook runs the same
+# command via [ci] gate in .claude/guard.toml. One list, two callers. A step
+# here that no make target reproduces has forked the gate; fix the target.
+name: CI
+
+on:
+  # No branch filter on pull_request: several repos in this estate default to
+  # `master` — this one does — and a `[main]` filter silently runs nothing.
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-latest
+
+    # No services. Nothing in `make check` opens a database connection: the one
+    # suite that does is visual/test_visualization.py, which the Makefile
+    # excludes by name because it validates a populated pgvector instance
+    # rather than testing logic. Provisioning a database the gate never opens
+    # would be theatre.
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          # Matches .python-version. requires-python is ">=3.12", which would
+          # let uv install the newest CPython instead — that is how aios
+          # resolved against 3.14.7, for which lxml ships no wheel. The pin is
+          # the interpreter this repo is actually verified on.
+          python-version: "3.13"
+
+      # No --extra flag: dev tools are declared in [dependency-groups], which
+      # `uv sync` installs by default.
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      # The gate. One command, the same one the pre-push hook runs.
+      - name: Gate
+        run: make check

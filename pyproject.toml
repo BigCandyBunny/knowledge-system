@@ -15,7 +15,6 @@ dependencies = [
     "tiktoken>=0.7.0",
     "python-dotenv>=1.0.0",
     "tqdm>=4.66.0",
-    "pytest>=9.0.2",
     "numpy>=2.3.5",
     # Visualization dependencies
     "umap-learn>=0.5.5",
@@ -24,4 +23,17 @@ dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
     "pydantic>=2.0.0",
+]
+
+[tool.ruff]
+# ruff 0.16 formats Python code blocks inside Markdown by default. Documentation
+# samples are illustrative and often deliberately elided; gating a push on their
+# formatting churns files no code change touched.
+extend-exclude = ["*.md"]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.411",
+    "pytest>=9.1.1",
+    "ruff>=0.16.4",
 ]

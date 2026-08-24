@@ -5,9 +5,9 @@ to/from the PostgreSQL database.
 """
 
 import sys
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
-from typing import Iterator
 
 import numpy as np
 import psycopg

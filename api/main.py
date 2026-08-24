@@ -134,7 +134,6 @@ STOPWORDS = {
     "out",
     "off",
     "over",
-    "under",
     "http",
     "https",
     "www",
@@ -240,48 +239,47 @@ def list_nodes(
 
     Returns nodes sorted by ID with their 2D coordinates and content snippet.
     """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            # Build query based on filter
-            where_clause = ""
-            if only_with_coords:
-                where_clause = "WHERE x_coord IS NOT NULL AND y_coord IS NOT NULL"
+    with get_db() as conn, conn.cursor() as cur:
+        # Build query based on filter
+        where_clause = ""
+        if only_with_coords:
+            where_clause = "WHERE x_coord IS NOT NULL AND y_coord IS NOT NULL"
 
-            # Get total count
-            cur.execute(f"SELECT COUNT(*) FROM documents {where_clause}")
-            total = cur.fetchone()[0]
+        # Get total count
+        cur.execute(f"SELECT COUNT(*) FROM documents {where_clause}")
+        total = cur.fetchone()[0]
 
-            # Get paginated nodes
-            cur.execute(
-                f"""
+        # Get paginated nodes
+        cur.execute(
+            f"""
                 SELECT id, x_coord, y_coord, content
                 FROM documents
                 {where_clause}
                 ORDER BY id
                 LIMIT %s OFFSET %s
                 """,
-                (limit, offset),
-            )
+            (limit, offset),
+        )
 
-            nodes = []
-            for row in cur.fetchall():
-                doc_id, x, y, content = row
-                nodes.append(
-                    NodeBase(
-                        id=doc_id,
-                        x=float(x) if x is not None else None,
-                        y=float(y) if y is not None else None,
-                        content_snippet=truncate_content(content or ""),
-                    )
+        nodes = []
+        for row in cur.fetchall():
+            doc_id, x, y, content = row
+            nodes.append(
+                NodeBase(
+                    id=doc_id,
+                    x=float(x) if x is not None else None,
+                    y=float(y) if y is not None else None,
+                    content_snippet=truncate_content(content or ""),
                 )
-
-            return PaginatedNodesResponse(
-                nodes=nodes,
-                total=total,
-                limit=limit,
-                offset=offset,
-                has_more=offset + len(nodes) < total,
             )
+
+        return PaginatedNodesResponse(
+            nodes=nodes,
+            total=total,
+            limit=limit,
+            offset=offset,
+            has_more=offset + len(nodes) < total,
+        )
 
 
 @app.get("/api/nodes/{node_id}", response_model=NodeDetail)
@@ -389,59 +387,58 @@ def list_edges(
 
     Can filter by source node, target node, or minimum similarity score.
     """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            # Build query with filters
-            conditions = []
-            params = []
+    with get_db() as conn, conn.cursor() as cur:
+        # Build query with filters
+        conditions = []
+        params = []
 
-            if source_id is not None:
-                conditions.append("source_id = %s")
-                params.append(source_id)
+        if source_id is not None:
+            conditions.append("source_id = %s")
+            params.append(source_id)
 
-            if target_id is not None:
-                conditions.append("target_id = %s")
-                params.append(target_id)
+        if target_id is not None:
+            conditions.append("target_id = %s")
+            params.append(target_id)
 
-            if min_similarity is not None:
-                conditions.append("similarity_score >= %s")
-                params.append(min_similarity)
+        if min_similarity is not None:
+            conditions.append("similarity_score >= %s")
+            params.append(min_similarity)
 
-            where_clause = ""
-            if conditions:
-                where_clause = "WHERE " + " AND ".join(conditions)
+        where_clause = ""
+        if conditions:
+            where_clause = "WHERE " + " AND ".join(conditions)
 
-            # Get total count
-            cur.execute(f"SELECT COUNT(*) FROM edges {where_clause}", params)
-            total = cur.fetchone()[0]
+        # Get total count
+        cur.execute(f"SELECT COUNT(*) FROM edges {where_clause}", params)
+        total = cur.fetchone()[0]
 
-            # Get paginated edges
-            cur.execute(
-                f"""
+        # Get paginated edges
+        cur.execute(
+            f"""
                 SELECT source_id, target_id, similarity_score
                 FROM edges
                 {where_clause}
                 ORDER BY source_id, similarity_score DESC
                 LIMIT %s OFFSET %s
                 """,
-                params + [limit, offset],
-            )
+            params + [limit, offset],
+        )
 
-            edges = [
-                Edge(
-                    source_id=row[0],
-                    target_id=row[1],
-                    similarity_score=float(row[2]),
-                )
-                for row in cur.fetchall()
-            ]
-
-            return EdgesResponse(
-                edges=edges,
-                total=total,
-                limit=limit,
-                offset=offset,
+        edges = [
+            Edge(
+                source_id=row[0],
+                target_id=row[1],
+                similarity_score=float(row[2]),
             )
+            for row in cur.fetchall()
+        ]
+
+        return EdgesResponse(
+            edges=edges,
+            total=total,
+            limit=limit,
+            offset=offset,
+        )
 
 
 @app.get("/api/stats", response_model=StatsResponse)
@@ -450,11 +447,10 @@ def get_stats():
 
     Returns coordinate statistics, edge statistics, and metadata.
     """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            # Get coordinate stats
-            cur.execute(
-                """
+    with get_db() as conn, conn.cursor() as cur:
+        # Get coordinate stats
+        cur.execute(
+            """
                 SELECT 
                     COUNT(*) as total,
                     COUNT(x_coord) as with_coords,
@@ -468,28 +464,28 @@ def get_stats():
                     MAX(computed_at) as last_computed
                 FROM documents
                 """
-            )
-            coord_row = cur.fetchone()
+        )
+        coord_row = cur.fetchone()
 
-            coord_stats = CoordinateStats(
-                total_documents=coord_row[0],
-                documents_with_coords=coord_row[1],
-                documents_without_coords=coord_row[0] - coord_row[1],
-                x_range=(float(coord_row[2]), float(coord_row[3]))
-                if coord_row[2] is not None
-                else None,
-                x_mean=float(coord_row[4]) if coord_row[4] is not None else None,
-                y_range=(float(coord_row[5]), float(coord_row[6]))
-                if coord_row[5] is not None
-                else None,
-                y_mean=float(coord_row[7]) if coord_row[7] is not None else None,
-                first_computed=coord_row[8],
-                last_computed=coord_row[9],
-            )
+        coord_stats = CoordinateStats(
+            total_documents=coord_row[0],
+            documents_with_coords=coord_row[1],
+            documents_without_coords=coord_row[0] - coord_row[1],
+            x_range=(float(coord_row[2]), float(coord_row[3]))
+            if coord_row[2] is not None
+            else None,
+            x_mean=float(coord_row[4]) if coord_row[4] is not None else None,
+            y_range=(float(coord_row[5]), float(coord_row[6]))
+            if coord_row[5] is not None
+            else None,
+            y_mean=float(coord_row[7]) if coord_row[7] is not None else None,
+            first_computed=coord_row[8],
+            last_computed=coord_row[9],
+        )
 
-            # Get edge stats
-            cur.execute(
-                """
+        # Get edge stats
+        cur.execute(
+            """
                 SELECT 
                     COUNT(*) as total_edges,
                     COUNT(DISTINCT source_id) as unique_sources,
@@ -501,35 +497,34 @@ def get_stats():
                     MAX(created_at) as last_created
                 FROM edges
                 """
-            )
-            edge_row = cur.fetchone()
+        )
+        edge_row = cur.fetchone()
 
-            edge_stats = EdgeStats(
-                total_edges=edge_row[0],
-                unique_sources=edge_row[1] or 0,
-                unique_targets=edge_row[2] or 0,
-                similarity_range=(float(edge_row[3]), float(edge_row[4]))
-                if edge_row[3] is not None
-                else None,
-                avg_similarity=float(edge_row[5]) if edge_row[5] is not None else None,
-                first_created=edge_row[6],
-                last_created=edge_row[7],
-            )
+        edge_stats = EdgeStats(
+            total_edges=edge_row[0],
+            unique_sources=edge_row[1] or 0,
+            unique_targets=edge_row[2] or 0,
+            similarity_range=(float(edge_row[3]), float(edge_row[4]))
+            if edge_row[3] is not None
+            else None,
+            avg_similarity=float(edge_row[5]) if edge_row[5] is not None else None,
+            first_created=edge_row[6],
+            last_created=edge_row[7],
+        )
 
-            return StatsResponse(
-                coordinates=coord_stats,
-                edges=edge_stats,
-                embedding_dimensions=1536,
-            )
+        return StatsResponse(
+            coordinates=coord_stats,
+            edges=edge_stats,
+            embedding_dimensions=1536,
+        )
 
 
 @app.get("/api/health")
 def health_check():
     """Health check endpoint."""
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT 1")
-            return {"status": "healthy", "database": "connected"}
+    with get_db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT 1")
+        return {"status": "healthy", "database": "connected"}
 
 
 # --- Search Endpoint (Optional - for semantic search) ---
@@ -544,33 +539,32 @@ def search_nodes(
 
     For semantic search with embeddings, use the RAG query endpoint.
     """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            # Simple ILIKE search for now
-            cur.execute(
-                """
+    with get_db() as conn, conn.cursor() as cur:
+        # Simple ILIKE search for now
+        cur.execute(
+            """
                 SELECT id, x_coord, y_coord, content
                 FROM documents
                 WHERE content ILIKE %s
                 ORDER BY id
                 LIMIT %s
                 """,
-                (f"%{q}%", limit),
+            (f"%{q}%", limit),
+        )
+
+        nodes = []
+        for row in cur.fetchall():
+            doc_id, x, y, content = row
+            nodes.append(
+                NodeBase(
+                    id=doc_id,
+                    x=float(x) if x is not None else None,
+                    y=float(y) if y is not None else None,
+                    content_snippet=truncate_content(content or ""),
+                )
             )
 
-            nodes = []
-            for row in cur.fetchall():
-                doc_id, x, y, content = row
-                nodes.append(
-                    NodeBase(
-                        id=doc_id,
-                        x=float(x) if x is not None else None,
-                        y=float(y) if y is not None else None,
-                        content_snippet=truncate_content(content or ""),
-                    )
-                )
-
-            return {"query": q, "results": nodes, "count": len(nodes)}
+        return {"query": q, "results": nodes, "count": len(nodes)}
 
 
 # --- Static Files & Frontend ---

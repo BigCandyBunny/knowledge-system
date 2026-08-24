@@ -1,6 +1,6 @@
-from nomic import atlas
-import psycopg2
 import numpy as np
+import psycopg2
+from nomic import atlas
 
 # Meta-parameters
 MAX_ROWS = 10000  # Start small to test. Nomic Free tier has limits (usually 1M points).

@@ -62,8 +62,7 @@ Those "adjacent possible" regions — where ideas from different domains nearly 
 ### 1. Install Dependencies
 
 ```bash
-cd /home/leif/know-sys
-uv sync
+uv sync --frozen
 ```
 
 ### 2. Start the Database
@@ -129,6 +128,21 @@ know-sys/
 | `GET /api/health` | Health check |
 
 Interactive API docs available at [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs)
+
+## Development
+
+```bash
+make check     # THE gate: ruff format --check + 80 tests
+make fix       # apply the formatter and the autofixable lint rules
+make lint      # ruff check      (37 findings, not yet gating)
+make typecheck # pyright         (107 errors, not yet gating)
+make test-db   # the 8 data-quality checks that need a populated pgvector
+```
+
+CI runs `make check` and so does the `guard.py ci` pre-push hook, so what fails
+here fails there. `lint` and `typecheck` are named exclusions with counted
+baselines rather than silent omissions — see the Makefile for the numbers and
+why they are staged.
 
 ## Technology Stack
 

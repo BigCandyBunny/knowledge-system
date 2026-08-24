@@ -5,11 +5,9 @@ between documents using their embeddings.
 """
 
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import psycopg
-from pgvector.psycopg import register_vector
 from tqdm import tqdm
 
 # Add parent directory to path so we can import rag module

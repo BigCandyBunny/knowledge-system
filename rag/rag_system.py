@@ -82,7 +82,9 @@ class RAGSystem:
         # Prepare context for prompt
         context_texts = []
         for i, doc in enumerate(context, 1):
-            source = doc["metadata"].get("title", doc["metadata"].get("source_file", "Unknown"))
+            source = doc["metadata"].get(
+                "title", doc["metadata"].get("source_file", "Unknown")
+            )
             context_texts.append(
                 f"[Document {i}: {source}] (Similarity: {doc['similarity']:.3f})\n{doc['content']}"
             )
@@ -174,4 +176,3 @@ Always cite which document(s) you're using for your answer."""
     def close(self):
         """Close database connections."""
         self.vector_store.close()
-

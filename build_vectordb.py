@@ -2,7 +2,6 @@
 """Script to build the vector database from downloaded articles."""
 
 import sys
-from pathlib import Path
 
 from rag import RAGSystem
 from rag.config import ARTICLES_DIR
@@ -72,4 +71,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
