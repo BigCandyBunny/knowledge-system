@@ -134,7 +134,7 @@ Interactive API docs available at [http://127.0.0.1:8001/docs](http://127.0.0.1:
 ```bash
 make check     # THE gate: ruff format --check + 80 tests
 make fix       # apply the formatter and the autofixable lint rules
-make lint      # ruff check      (37 findings, not yet gating)
+make lint      # ruff check      (34 findings, not yet gating)
 make typecheck # pyright         (107 errors, not yet gating)
 make test-db   # the 8 data-quality checks that need a populated pgvector
 ```

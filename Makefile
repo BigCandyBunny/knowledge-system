@@ -26,17 +26,17 @@ test:
 # rather than a shrug. Measured 2026-08-24, after the formatting pass and
 # `ruff check --fix` that made this repo gateable (64 findings -> 37):
 #
-#   ruff check    37 findings — 8 BLE001, 8 DTZ005, 8 RUF059, 4 DTZ001,
-#                 3 EXE001, 3 F821, and a tail
+#   ruff check    34 findings — 8 BLE001, 8 DTZ005, 8 RUF059, 4 DTZ001,
+#                 3 EXE001, and a tail
 #   pyright      107 errors — 66 reportOptionalSubscript and 19
 #                 reportOptionalMemberAccess, almost all of them
 #                 `cursor.fetchone()` results used without a None check
 #
-# The 3 F821s are all in visual/testing_nomic.py, which cannot run at all: it
-# imports `nomic` and `psycopg2` (neither is a dependency; this repo uses
-# psycopg v3) and reads DB_CONFIG, VECTOR_COL and TABLE_NAME, none of which are
-# defined anywhere. That file is dead scratch code and the honest fix is to
-# delete it, not to satisfy the linter.
+# The first pass measured 37, including 3 F821 undefined-name. All three were
+# in visual/testing_nomic.py, which could not run at all — it imported `nomic`
+# and `psycopg2` (neither a dependency; this repo uses psycopg v3) and read
+# three constants defined nowhere. That file was deleted rather than linted
+# into silence, which is where 37 became 34.
 #
 # When these go green they join `check` — and the numbers above are what "went
 # green" has to beat.
